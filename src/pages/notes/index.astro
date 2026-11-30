@@ -9,7 +9,7 @@ const topics = ['jazz', 'overwatch', 'research', 'other'] as const;
 ---
 <Base title="Notes" description="Things I've learned from playing jazz, competing in Overwatch, and research.">
   <h1>Notes</h1>
-  <p class="muted">Things I'm learning from playing jazz, competing in Overwatch, and research. Some are unfinished and get updated over time.</p>
+  <p class="muted">[Intro to your notes.]</p>
   {topics.map((t) => {
     const list = notes.filter((n) => n.data.topic === t);
     return list.length > 0 && (
