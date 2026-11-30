@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url, monthYear } from '../../utils';
+
+const notes = (await getCollection('notes', (n) => !n.data.draft))
+  .sort((a, b) => b.data.updated.valueOf() - a.data.updated.valueOf());
+const topics = ['jazz', 'overwatch', 'research', 'other'] as const;
+---
+<Base title="Notes" description="Things I've learned from playing jazz, competing in Overwatch, and research.">
+  <h1>Notes</h1>
+  <p class="muted">[Intro to your notes.]</p>
+  {topics.map((t) => {
+    const list = notes.filter((n) => n.data.topic === t);
+    return list.length > 0 && (
+      <section>
+        <h2>{t[0].toUpperCase() + t.slice(1)}</h2>
+        <ul class="dated">
+          {list.map((n) => <li><span class="date">{monthYear(n.data.updated)}</span><a href={url(`/notes/${n.id}`)}>{n.data.title}</a></li>)}
+        </ul>
+      </section>
+    );
+  })}
+</Base>

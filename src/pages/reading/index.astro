@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ReadingItem from '../../components/ReadingItem.astro';
+import { areas, type AreaKey } from '../../data/site';
+
+const all = (await getCollection('reading', (p) => !p.data.draft))
+  .sort((a, b) => b.data.read.valueOf() - a.data.read.valueOf());
+const keys = Object.keys(areas) as AreaKey[];
+---
+<Base title="Reading" description="Papers I've read, grouped by research area, with my notes.">
+  <h1>Reading</h1>
+  <p class="muted">[Intro to your reading log.]</p>
+  <nav class="filters" aria-label="Areas">
+    {keys.map((k) => <a href={`#${k}`}>{areas[k].name}</a>)}
+  </nav>
+  {keys.map((k) => {
+    const papers = all.filter((p) => p.data.area === k);
+    return (
+      <section id={k}>
+        <h2>{areas[k].name}</h2>
+        <p class="muted small">{areas[k].blurb}</p>
+        {papers.length ? papers.map((p) => <ReadingItem paper={p} />) : <p class="muted small">Nothing here yet.</p>}
+      </section>
+    );
+  })}
+</Base>

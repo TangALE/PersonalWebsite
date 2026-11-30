@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../utils';
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const d = project.data;
+const hasBody = Boolean(project.body && project.body.trim());
+---
+<div class:list={['entry', { 'no-thumb': !d.thumbnail }]}>
+  {d.thumbnail && <img class="thumb" src={url(d.thumbnail)} alt="" loading="lazy" />}
+  <div>
+    {hasBody ? <a class="title" href={url(`/projects/${project.id}`)}>{d.title}</a> : <span class="title">{d.title}</span>}
+    <div class="muted small">{[d.tools, d.year].filter(Boolean).join(' · ')}</div>
+    <p>{d.summary}</p>
+    {d.links.length > 0 && (
+      <div class="links small">{d.links.map((l) => <a href={url(l.href)}>{l.label}</a>)}</div>
+    )}
+  </div>
+</div>

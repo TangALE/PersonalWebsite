@@ -1,0 +1,19 @@
+---
+import { getCollection, render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import { areas } from '../../data/site';
+import { monthYear } from '../../utils';
+
+export async function getStaticPaths() {
+  const papers = await getCollection('reading', (p) => !p.data.draft);
+  return papers.map((p) => ({ params: { id: p.id }, props: { paper: p } }));
+}
+const { paper } = Astro.props;
+const { Content } = await render(paper);
+const d = paper.data;
+const cite = `${d.authors}, ${d.year}${d.venue ? ` · ${d.venue}` : ''}`;
+const meta = `${cite}<br>${areas[d.area].name} · read ${monthYear(d.read)}${d.link ? ` · <a href="${d.link}">paper</a>` : ''}`;
+---
+<Article title={d.title} meta={meta} backHref="/reading" backLabel="Reading log">
+  <Content />
+</Article>
