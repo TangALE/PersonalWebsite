@@ -1,0 +1,17 @@
+---
+import { getCollection, render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => !p.data.draft && Boolean(p.body && p.body.trim()));
+  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const links = d.links.map((l) => `<a href="${l.href}">${l.label}</a>`).join(' · ');
+const meta = [[d.tools, d.year].filter(Boolean).join(' · '), links].filter(Boolean).join('<br>');
+---
+<Article title={d.title} meta={meta} backHref="/projects" backLabel="All projects">
+  <Content />
+</Article>

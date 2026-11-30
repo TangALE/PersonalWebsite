@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { areas } from '../data/site';
+import { url } from '../utils';
+interface Props { paper: CollectionEntry<'reading'>; }
+const { paper } = Astro.props;
+const d = paper.data;
+---
+<div class="list-item">
+  <div class="tag">{areas[d.area].name}</div>
+  <a class="title" href={url(`/reading/${paper.id}`)}>{d.title}</a> <span class="muted small">{d.authors}, {d.year}</span>
+  <div>{d.takeaway}</div>
+</div>

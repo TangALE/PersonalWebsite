@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectEntry from '../../components/ProjectEntry.astro';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft))
+  .sort((a, b) => b.data.order - a.data.order || b.data.year - a.data.year);
+---
+<Base title="Projects">
+  <h1>Projects</h1>
+  {projects.map((p) => <ProjectEntry project={p} />)}
+</Base>

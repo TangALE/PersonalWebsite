@@ -1,0 +1,14 @@
+---
+import Base from './Base.astro';
+import { url } from '../utils';
+interface Props { title: string; meta?: string; backHref: string; backLabel: string; }
+const { title, meta, backHref, backLabel } = Astro.props;
+---
+<Base title={title}>
+  <article>
+    <h1>{title}</h1>
+    {meta && <div class="meta" set:html={meta} />}
+    <div class="prose"><slot /></div>
+  </article>
+  <a class="back" href={url(backHref)}>← {backLabel}</a>
+</Base>

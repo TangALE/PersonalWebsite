@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectEntry from '../components/ProjectEntry.astro';
+import ReadingItem from '../components/ReadingItem.astro';
+import { site, bio, news, areas } from '../data/site';
+import { url, monthYear } from '../utils';
+
+const projects = (await getCollection('projects', (p) => !p.data.draft))
+  .sort((a, b) => b.data.order - a.data.order || b.data.year - a.data.year).slice(0, 3);
+const reading = (await getCollection('reading', (p) => !p.data.draft))
+  .sort((a, b) => b.data.read.valueOf() - a.data.read.valueOf()).slice(0, 3);
+const notes = (await getCollection('notes', (n) => !n.data.draft))
+  .sort((a, b) => b.data.updated.valueOf() - a.data.updated.valueOf()).slice(0, 5);
+---
+<Base>
+  <section class="about">
+    <img class="photo" src={url(site.photo)} alt="Photo of Allen" />
+    <div class="bio">
+      {bio.map((p) => <p set:html={p} />)}
+      <div class="links">{site.links.map((l) => <a href={url(l.href)}>{l.label}</a>)}</div>
+    </div>
+  </section>
+
+  <h2>News</h2>
+  <ul class="dated">
+    {news.map((n) => <li><span class="date">{monthYear(n.date)}</span><span set:html={n.text} /></li>)}
+  </ul>
+
+  <h2>Research interests</h2>
+  <div class="interests">
+    {Object.values(areas).map((a) => <p><b>{a.name}.</b> {a.blurb}</p>)}
+  </div>
+
+  <h2>Projects</h2>
+  {projects.map((p) => <ProjectEntry project={p} />)}
+  <p class="small"><a href={url('/projects')}>All projects →</a></p>
+
+  <h2>Reading</h2>
+  {reading.map((p) => <ReadingItem paper={p} />)}
+  <p class="small"><a href={url('/reading')}>Full reading log →</a></p>
+
+  <h2>Notes</h2>
+  <ul class="dated">
+    {notes.map((n) => <li><span class="date">{monthYear(n.data.updated)}</span><a href={url(`/notes/${n.id}`)}>{n.data.title}</a></li>)}
+  </ul>
+</Base>
